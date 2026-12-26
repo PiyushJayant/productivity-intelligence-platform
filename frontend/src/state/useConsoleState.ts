@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
   type ApiContext,
+  type AuthorizedOptions,
   authenticate as authenticateRequest,
   authorized as authorizedRequest,
   isTrustedOrigin,
@@ -20,7 +21,10 @@ import type {
   LegacyPage,
   OverviewResponse,
   Review,
+  Role,
   StudyPlan,
+  WorkflowRun,
+  WorkspaceTab,
 } from '../lib/types';
 import { validApproval, validBooking, validId, validPending } from '../lib/validators';
 
@@ -70,6 +74,9 @@ export function useConsoleState() {
   });
   const [reviews, setReviews] = useState<Map<string, Review>>(() => new Map());
   const [plans, setPlans] = useState<Map<string, StudyPlan>>(() => new Map());
+  const [workflowRuns, setWorkflowRuns] = useState<Map<string, WorkflowRun>>(() => new Map());
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('goals');
+  const [role, setRole] = useState<Role | null>(null);
   const [legacy, setLegacy] = useState<LegacyState>({ open: false, page: null, beforeId: null });
   const [picker, setPicker] = useState<PickerState>({
     open: false,
@@ -186,6 +193,9 @@ export function useConsoleState() {
         setConfirmState({ title: '', description: '', label: '', alert: '' });
         setReviews(new Map());
         setPlans(new Map());
+        setWorkflowRuns(new Map());
+        setActiveTab('goals');
+        setRole(null);
         setLegacy({ open: false, page: null, beforeId: null });
         setPicker({ open: false, beforeId: null, nextBeforeId: null, tasks: [] });
         setNoticeText(message);
@@ -229,7 +239,18 @@ export function useConsoleState() {
       stream = false,
       verify?: (result: unknown) => boolean,
       expectedStatus = 200,
-    ) => authorizedRequest<T>(apiContext(), path, body, keyed, stream, verify, expectedStatus),
+      options?: AuthorizedOptions,
+    ) =>
+      authorizedRequest<T>(
+        apiContext(),
+        path,
+        body,
+        keyed,
+        stream,
+        verify,
+        expectedStatus,
+        options,
+      ),
     [apiContext],
   );
 
@@ -240,7 +261,8 @@ export function useConsoleState() {
       keyed = false,
       verify?: (result: unknown) => boolean,
       status = 200,
-    ) => authorized<T>('/api/' + path, body, keyed, false, verify, status),
+      options?: AuthorizedOptions,
+    ) => authorized<T>('/api/' + path, body, keyed, false, verify, status, options),
     [authorized],
   );
 
@@ -364,6 +386,7 @@ export function useConsoleState() {
         setSelected(focus?.goal_id);
         setPlans(new Map());
         setUpdatedLabel('Updated ' + formatTime(snapshot.updated_at));
+        setRole(accountRef.current?.role ?? null);
         setSignedIn(true);
       });
     },
@@ -501,6 +524,18 @@ export function useConsoleState() {
     plans,
     setPlan,
     deletePlan,
+    workflowRuns,
+    setWorkflowRun: (run: WorkflowRun) =>
+      flushSync(() =>
+        setWorkflowRuns((prev) => {
+          const next = new Map(prev);
+          next.set(run.run_id, run);
+          return next;
+        }),
+      ),
+    activeTab,
+    setActiveTab: (tab: WorkspaceTab) => flushSync(() => setActiveTab(tab)),
+    role,
     legacy,
     setLegacy: (value: LegacyState) => flushSync(() => setLegacy(value)),
     picker,

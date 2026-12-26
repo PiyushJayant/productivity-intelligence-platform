@@ -5,6 +5,7 @@ import { pathId, validGoalReceipt } from '../lib/validators';
 import type { ConsoleController } from '../state/useConsoleState';
 import { PlanPanel } from './PlanPanel';
 import { ReviewPanel } from './ReviewPanel';
+import { WorkflowPanel } from './WorkflowPanel';
 
 export function GoalDetail({
   ctrl,
@@ -122,6 +123,7 @@ export function GoalDetail({
               </>
             )}
           </div>
+          {(focus.run_id || focus.state === 'active') && <WorkflowPanel ctrl={ctrl} goal={focus} />}
           {focus.state === 'active' && (
             <>
               <ReviewPanel ctrl={ctrl} goal={focus} />
