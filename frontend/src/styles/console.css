@@ -20,7 +20,7 @@ header, .row, .between, .brand { display: flex; align-items: center; gap: .65rem
 header, .between { justify-content: space-between }
 header { padding: 1rem max(4vw, (100vw - 1440px)/2); background: white; border-bottom: 1px solid var(--line) }
 .brand { font-size: 1.12rem; font-weight: 700; letter-spacing: -.025em; flex-wrap: nowrap }
-main { width: min(92%, 1440px); margin: clamp(1.5rem,4vw,4rem) auto 6rem }
+main { width: min(92%, 1440px); margin: clamp(1rem,2.5vw,2.5rem) auto 4rem }
 h1, h2, h3, p { margin: 0 }
 h1, h2, h3 { line-height: 1.16; letter-spacing: -.03em; font-weight: 650 }
 h1 { font-size: clamp(2rem, 4vw, 3.2rem) }
@@ -37,6 +37,7 @@ button.primary:hover { background: var(--ink) }
 button.plain { border-color: transparent; background: transparent }
 button.plain:hover { text-decoration: underline }
 button.danger, .warning, [role=alert], #notice.error { color: var(--alert) }
+button.danger:hover { background: #fdf0ed; border-color: var(--alert) }
 button:disabled { opacity: .62; cursor: wait }
 input, textarea, select { width: 100%; min-width: 0 }
 textarea { resize: vertical }
@@ -45,14 +46,20 @@ small { margin-top: .4rem }
 #notice:not(:empty) { border-left: 4px solid var(--teal); padding: .7rem 1rem; margin: 0 0 1rem; background: white; color: var(--ink) }
 #notice.error { border-color: var(--alert) }
 #notice:empty, [role=alert]:empty { margin: 0 }
-#welcome { display: grid; grid-template-columns: 45% 1fr; max-width: 1000px; margin: 7vh auto; border-radius: 24px; overflow: hidden; background: white; box-shadow: 0 20px 60px #0b44390c }
+main:has(#welcome:not([hidden])) #notice { max-width: 1000px; margin-inline: auto }
+#welcome { display: grid; grid-template-columns: 45% 1fr; max-width: 1000px; margin: clamp(1rem, 3vh, 2.5rem) auto; border-radius: 24px; overflow: hidden; background: white; box-shadow: 0 20px 60px #0b44390c }
 .art { display: grid; place-items: center; background: #0c6257; overflow: hidden }
 .art svg { max-width: 100%; height: auto }
-#signin { padding: clamp(1.5rem, 5vw, 4.25rem) }
-#open { width: 100%; margin-top: 1.6rem; min-height: 50px }
+#signin { padding: clamp(1.5rem, 3.5vw, 3rem) }
+#open { width: 100%; margin-top: 1.25rem; min-height: 50px }
 #chat { margin-top: 1.5rem; border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem; background: white }
 #chat label { margin-top: 0 }
-#reply { white-space: pre-wrap; max-height: 40vh; overflow: auto; color: var(--ink); margin-bottom: 0 }
+.chat-history { list-style: none; margin: 1rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--line); display: grid; gap: .85rem; max-height: 36vh; overflow-y: auto }
+.chat-turn { display: grid; gap: .35rem; padding: 0 }
+.chat-prompt { justify-self: start; background: var(--mist); color: var(--ink); border-radius: 10px; padding: .45rem .75rem; margin: 0; font-size: .94rem; white-space: pre-wrap }
+.chat-latest-prompt { margin: 1rem 0 .45rem; display: inline-block; max-width: 68ch }
+.chat-reply-text { margin: 0; color: var(--ink); white-space: pre-wrap }
+#reply { white-space: pre-wrap; max-height: 40vh; overflow: auto; color: var(--ink); margin: 0 }
 #reply:empty { margin: 0 }
 .layout { display: grid; grid-template-columns: minmax(200px, 21%) minmax(0,1fr) minmax(240px,23%); margin-top: 2rem; background: white; border: 1px solid var(--line); border-radius: 18px }
 .rail, aside, article { min-width: 0; padding: clamp(1rem, 2vw, 2rem) }
@@ -78,16 +85,22 @@ progress::-moz-progress-bar { background: var(--teal) }
 .tools { margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line) }
 .settings { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .75rem; margin-bottom: 1rem }
 ol { list-style: none; padding: 0 0 0 .9rem; margin-top: 1rem; border-left: 3px solid #9bd6bb }
+.chat-history { border-left: 0; padding-left: 0 }
 li { padding: .45rem .3rem }
 li small { margin: 0 0 .15rem }
 dialog { width: min(92%, 470px); border: 0; border-radius: 16px; padding: 1.8rem; color: var(--ink) }
+dialog#create { max-height: min(90vh, 760px); padding: 0; overflow: hidden }
+#new-goal { display: flex; flex-direction: column; max-height: inherit }
+.dialog-body { overflow-y: auto; padding: 1.5rem 1.8rem .75rem; min-height: 0; flex: 1 1 auto }
+.dialog-footer { justify-content: flex-end; padding: .95rem 1.8rem; margin: 0; border-top: 1px solid var(--line); background: white; flex: none }
 dialog::backdrop { background: #052d28a8 }
 dialog .row { justify-content: flex-end; margin-top: 1.5rem }
+dialog .dialog-footer { margin-top: 0 }
 #picker { border: 0; min-width: 0; margin: 1rem 0 0; padding: 0 }
 #picker legend { font-weight: 600; padding: 0; margin-bottom: .55rem }
 #picker .between { gap: .3rem }
 #picker button { padding-inline: .7rem }
-#task-list { max-height: min(26vh, 15rem); overflow-y: auto; margin-top: .55rem; border-block: 1px solid var(--line) }
+#task-list { max-height: min(26vh, 15rem); overflow-y: auto; margin-top: .55rem; border-block: 1px solid var(--line); padding-bottom: .35rem }
 #task-list label { display: flex; gap: .7rem; align-items: center; padding: .6rem .5rem; margin: 0; cursor: pointer }
 #task-list label:hover { background: var(--mist) }
 #task-list label:has(:checked) { background: #d9f1e8 }
@@ -99,7 +112,9 @@ dialog .row { justify-content: flex-end; margin-top: 1.5rem }
   #inbox { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(100%, 250px),1fr)) }
 }
 @media (max-width: 690px) {
-  #welcome, .layout { display: block; margin-top: 1.25rem }
+  #welcome, .layout { display: block; margin-top: 1rem }
+  #chat { margin-top: 1rem }
+  #chat #send { width: 100% }
   .art { height: 140px }
   .art svg { width: 100%; max-width: 380px; transform: translateY(-31%) }
   .rail { border: 0; border-bottom: 1px solid var(--line) }
@@ -110,5 +125,7 @@ dialog .row { justify-content: flex-end; margin-top: 1.5rem }
   article { min-height: 0 }
   .between { gap: .45rem }
   button { padding-inline: .72rem }
+  .dialog-body { padding: 1.25rem 1.25rem .75rem }
+  .dialog-footer { padding: .85rem 1.25rem }
 }
 @media (max-width: 410px) { .settings { grid-template-columns: 1fr } }

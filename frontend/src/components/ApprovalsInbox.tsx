@@ -30,11 +30,19 @@ export function ApprovalsInbox({ ctrl }: { ctrl: ConsoleController }) {
                 b.duration_minutes +
                 ' minutes';
               const study = b.study ? 'Study task #' + b.study.task_id + '. ' : '';
-              const details = study + when + '. Start in UTC ' + new Date(b.start).toISOString();
+              const isoUtc = new Date(b.start).toISOString();
+              const details = study + when + '. ' + formatDate(b.start, 'UTC') + ' UTC';
+              const confirmDetails =
+                details +
+                ' (' +
+                isoUtc +
+                '). Title ' +
+                b.title +
+                (b.description ? '. Description ' + b.description : '');
               return (
                 <section key={b.booking_id} id={'booking-' + b.booking_id}>
                   <strong>{b.title}</strong>
-                  <p>{details}</p>
+                  <p title={isoUtc}>{details}</p>
                   {b.description && <p>{b.description}</p>}
                   <small>Expires {formatDate(b.expires_at)}</small>
                   <div className="row">
@@ -49,10 +57,7 @@ export function ApprovalsInbox({ ctrl }: { ctrl: ConsoleController }) {
                           onClick={() =>
                             ctrl.confirmChange(
                               label + '?',
-                              details +
-                                '. Title ' +
-                                b.title +
-                                (b.description ? '. Description ' + b.description : ''),
+                              confirmDetails,
                               label,
                               async () => {
                                 await ctrl.submitDecision(

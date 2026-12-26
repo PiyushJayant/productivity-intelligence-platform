@@ -17,8 +17,10 @@ export function ReviewPanel({ ctrl, goal }: { ctrl: ConsoleController; goal: Goa
         <>
           <p>{labels[r.recommendation]}</p>
           <p>
-            {r.tasks.remaining} tasks remaining. {r.calendar.deadline_conflicts} calendar conflicts
-            near the deadline.
+            {r.tasks.remaining} {r.tasks.remaining === 1 ? 'task' : 'tasks'} remaining.{' '}
+            {r.calendar.deadline_conflicts}{' '}
+            {r.calendar.deadline_conflicts === 1 ? 'calendar conflict' : 'calendar conflicts'} near
+            the deadline.
           </p>
         </>
       ) : (
