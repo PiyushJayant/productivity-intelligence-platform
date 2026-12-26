@@ -159,6 +159,135 @@ export interface ChatTurn {
   reply: string;
 }
 
+export type WorkspaceTab = 'goals' | 'activity' | 'search' | 'preferences' | 'privacy' | 'team';
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+export type WatchSource = 'task' | 'calendar';
+
+export interface WatchSettings {
+  source: WatchSource;
+  timezone: string;
+  muted: boolean;
+  quiet_start: string | null;
+  quiet_end: string | null;
+}
+
+export interface WatchSettingsResponse {
+  subscriptions: WatchSettings[];
+}
+
+export interface WatchNotification {
+  activity_event_id: number;
+  entity_id: number;
+  kind: 'task_completed' | 'event_scheduled' | 'event_deleted';
+  source: WatchSource;
+  received_at: string;
+  delivered_at: string;
+  event_id?: number;
+}
+
+export interface WatchInboxResponse {
+  notifications: WatchNotification[];
+}
+
+export interface SearchMatch {
+  note_id: number;
+  title: string;
+  excerpt: string;
+  created_at: string;
+  score: number;
+  source: 'lexical' | 'semantic' | 'hybrid';
+}
+
+export interface SearchResponse {
+  matches: SearchMatch[];
+}
+
+export type MemoryTopic = 'timezone' | 'language' | 'time_format' | 'work_hours';
+
+export interface MemoryRecord {
+  topic: MemoryTopic;
+  value: string;
+  version: number;
+  kind: 'fact' | 'preference' | 'observation' | 'inference';
+  source: 'user_confirmed' | 'user_observations';
+  evidence_days: string[];
+  updated_at: string;
+  expires_at: string;
+}
+
+export interface MemoriesResponse {
+  memories: MemoryRecord[];
+}
+
+export type SkillName = 'learning-sequence/v1' | 'parallel-review/v1';
+
+export interface SkillTemplate {
+  skill: SkillName;
+  description: string;
+}
+
+export interface SkillsResponse {
+  templates: SkillTemplate[];
+}
+
+export interface WorkflowStep {
+  task_id: number;
+  depends_on: number[];
+  position?: number;
+  state?: 'pending' | 'running' | 'waiting' | 'completed' | 'failed' | 'cancelled';
+  attempts?: number;
+  next_check_at?: string | null;
+}
+
+export interface WorkflowRun {
+  run_id: string;
+  goal_id: string;
+  definition?: string;
+  state: 'active' | 'paused' | 'completed' | 'failed' | 'cancelled';
+  version: number;
+  max_parallel?: number;
+  max_attempts?: number;
+  batches_used?: number;
+  retries?: number;
+  failure_reason?: string | null;
+  updated_at?: string;
+  steps: WorkflowStep[];
+  skill?: SkillName;
+}
+
+export interface TenantMember {
+  subject_id: string;
+  external_subject: string;
+  role: Role;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MembersResponse {
+  members: TenantMember[];
+}
+
+export interface IssuedInvitation {
+  invitation_id: string;
+  expires_at: string;
+  role: Role;
+}
+
+export interface ErasureRequestRecord {
+  request_id: string;
+  subject_id: string;
+  status: string;
+  requested_at: string;
+  completed_at?: string | null;
+  failure_code?: string | null;
+}
+
+export interface ErasureRequestsResponse {
+  requests: ErasureRequestRecord[];
+}
+
 export interface NoticeState {
   message: string;
   error: boolean;

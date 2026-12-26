@@ -1,6 +1,6 @@
 import { RequestError, SessionClosed } from './errors';
 import { readReply } from './sse';
-import type { Account, AuthResponse, Credentials } from './types';
+import type { Account, AuthResponse, Credentials, HttpMethod } from './types';
 import { validUuid } from './validators';
 
 export function isTrustedOrigin(): boolean {
@@ -22,19 +22,25 @@ export interface ApiContext {
   onProgress: (message: string) => void;
 }
 
+export interface AuthorizedOptions {
+  method?: HttpMethod;
+  handle403?: (detail: unknown) => string | undefined;
+}
+
 export async function rawRequest(
   ctx: ApiContext,
   path: string,
   headers: Record<string, string>,
   body?: string,
   timeout = 30000,
+  method?: HttpMethod,
 ): Promise<Response> {
   const started = ctx.getSession();
   const finalHeaders = body ? { ...headers, 'Content-Type': 'application/json' } : headers;
   let response: Response;
   try {
     response = await fetch(path, {
-      method: body ? 'POST' : 'GET',
+      method: method ?? (body ? 'POST' : 'GET'),
       headers: finalHeaders,
       body,
       mode: 'same-origin',
@@ -114,6 +120,7 @@ export async function authorized<T = unknown>(
   stream = false,
   verify?: (result: unknown) => boolean,
   expectedStatus = 200,
+  options?: AuthorizedOptions,
 ): Promise<T> {
   const started = ctx.getSession();
   const initial = ctx.getAccount();
@@ -129,12 +136,19 @@ export async function authorized<T = unknown>(
   if (!active) throw new SessionClosed();
   const headers: Record<string, string> = { Authorization: 'Bearer ' + active.id_token };
   const json = body === undefined ? undefined : JSON.stringify(body);
-  const operation = path + ' ' + json;
+  const method = options?.method ?? (json ? 'POST' : 'GET');
+  const operation = method + ' ' + path + ' ' + json;
   if (keyed) {
     if (!ctx.keys.has(operation)) ctx.keys.set(operation, crypto.randomUUID());
     headers['Idempotency-Key'] = ctx.keys.get(operation) as string;
   }
-  const response = await rawRequest(ctx, path, headers, json, stream ? 120000 : 30000);
+  const response = await rawRequest(ctx, path, headers, json, stream ? 120000 : 30000, method);
+  if (response.status === 403 && options?.handle403) {
+    const failure = (await response.json().catch(() => null)) as { detail?: unknown } | null;
+    if (started !== ctx.getSession()) throw new SessionClosed();
+    const handled = options.handle403(failure?.detail);
+    if (handled) throw new RequestError(handled, 403);
+  }
   if (response.status === 401 || response.status === 403) {
     ctx.clear('Access denied. Check your account and sign in again.');
     throw new SessionClosed();

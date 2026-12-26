@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { readReply } from './sse';
 import { legacyTime, validLegacyZone } from './time';
 import { parseSelectedTaskIds, validApproval, validBooking, validTime } from './validators';
+import {
+  validMemoryValue,
+  validQuietHours,
+  validWatchSettings,
+  validWorkflowRun,
+} from './workspaceValidators';
 
 function sseResponse(chunks: string[], contentType = 'text/event-stream; charset=utf-8'): Response {
   const encoder = new TextEncoder();
@@ -99,5 +105,42 @@ describe('readReply SSE parser', () => {
     for (const response of bad) {
       await expect(readReply(response, () => true, () => {})).rejects.toThrow(/interrupted/i);
     }
+  });
+});
+
+describe('workspaceValidators', () => {
+  it('validates watch quiet hours and subscription payloads', () => {
+    expect(validQuietHours('', '')).toBe(true);
+    expect(validQuietHours('22:00', '')).toBe(false);
+    expect(validQuietHours('22:00', '22:00')).toBe(false);
+    expect(validQuietHours('22:00', '07:00')).toBe(true);
+    expect(
+      validWatchSettings({
+        source: 'task',
+        timezone: 'Asia/Kolkata',
+        muted: false,
+        quiet_start: '22:00',
+        quiet_end: '07:00',
+      }),
+    ).toBe(true);
+  });
+
+  it('validates typed memory values and workflow run snapshots', () => {
+    expect(validMemoryValue('timezone', 'Asia/Kolkata')).toBe(true);
+    expect(validMemoryValue('timezone', 'Not/AZone')).toBe(false);
+    expect(validMemoryValue('language', 'hi')).toBe(true);
+    expect(validMemoryValue('language', 'zz')).toBe(false);
+    expect(validMemoryValue('time_format', '24h')).toBe(true);
+    expect(validMemoryValue('work_hours', '09:00-17:30')).toBe(true);
+    expect(validMemoryValue('work_hours', '18:00-09:00')).toBe(false);
+    expect(
+      validWorkflowRun({
+        run_id: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1',
+        goal_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
+        version: 1,
+        state: 'active',
+        steps: [{ task_id: 1, depends_on: [] }],
+      }),
+    ).toBe(true);
   });
 });
