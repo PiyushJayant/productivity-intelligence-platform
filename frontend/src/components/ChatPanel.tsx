@@ -46,11 +46,14 @@ export function ChatPanel({ ctrl }: { ctrl: ConsoleController }) {
         true,
         true,
       );
-      ctrl.setReply(replyText);
+      ctrl.appendChatTurn(text, replyText);
       if (messageEl) messageEl.value = '';
       await ctrl.refresh();
     });
   };
+
+  const latest = ctrl.reply ? ctrl.chatHistory[ctrl.chatHistory.length - 1] : undefined;
+  const earlier = ctrl.reply ? ctrl.chatHistory.slice(0, -1) : ctrl.chatHistory;
 
   return (
     <form ref={formRef} id="chat" autoComplete="off" onSubmit={onSubmit}>
@@ -77,6 +80,17 @@ export function ChatPanel({ ctrl }: { ctrl: ConsoleController }) {
           Send
         </button>
       </div>
+      {earlier.length > 0 && (
+        <ol id="chat-history" className="chat-history" aria-label="Conversation history">
+          {earlier.map((turn) => (
+            <li key={turn.id} className="chat-turn">
+              <p className="chat-prompt">{turn.prompt}</p>
+              <p className="chat-reply-text">{turn.reply}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+      {latest && <p className="chat-prompt chat-latest-prompt">{latest.prompt}</p>}
       <p id="reply" aria-live="polite" aria-atomic="true">
         {ctrl.reply}
       </p>

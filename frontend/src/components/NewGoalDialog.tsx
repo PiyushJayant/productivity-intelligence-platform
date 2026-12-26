@@ -135,119 +135,121 @@ export function NewGoalDialog({ ctrl }: { ctrl: ConsoleController }) {
       }}
     >
       <form id="new-goal" onSubmit={onSubmit}>
-        <h2 id="new-heading">New goal</h2>
-        <label htmlFor="outcome">What do you want to finish?</label>
-        <textarea
-          id="outcome"
-          name="outcome"
-          rows={2}
-          maxLength={500}
-          required
-          autoFocus
-          disabled={disabled}
-        />
-        <fieldset id="picker">
-          <legend>Tasks in plan order</legend>
-          <div className="between">
-            <button
-              type="button"
-              id="browse-tasks"
-              aria-controls="task-list"
-              disabled={disabled}
-              onClick={() => void browseTasks()}
-            >
-              {ctrl.picker.open
-                ? ctrl.picker.beforeId !== null
-                  ? 'Newest tasks'
-                  : 'Refresh tasks'
-                : 'Browse open tasks'}
-            </button>
-            <button
-              type="button"
-              id="older-tasks"
-              aria-controls="task-list"
-              hidden={!ctrl.picker.open || ctrl.picker.nextBeforeId === null}
-              disabled={disabled}
-              onClick={() => void browseTasks(ctrl.picker.nextBeforeId)}
-            >
-              Older tasks
-            </button>
-          </div>
-          <div
-            ref={ctrl.refs.taskListRef}
-            id="task-list"
-            role="group"
-            aria-label="Your open tasks"
-            hidden={!ctrl.picker.open}
-          >
-            {ctrl.picker.open &&
-              (ctrl.picker.tasks.length ? (
-                ctrl.picker.tasks.map((task) => (
-                  <label key={task.task_id}>
-                    <input
-                      type="checkbox"
-                      value={task.task_id}
-                      checked={selectedIds?.includes(task.task_id) ?? false}
-                      disabled={disabled}
-                      onChange={(event) => chooseTask(event.currentTarget.checked, task.task_id)}
-                    />
-                    <span>
-                      <bdi>{task.title}</bdi>
-                      <small>
-                        #{task.task_id} · {task.status.replaceAll('_', ' ')}
-                      </small>
-                    </span>
-                  </label>
-                ))
-              ) : (
-                <p>
-                  {ctrl.picker.beforeId !== null
-                    ? 'No more open tasks.'
-                    : 'No open tasks. You can enter existing task IDs below.'}
-                </p>
-              ))}
-          </div>
-          <div className="between">
-            <label htmlFor="ids">Task IDs</label>
-            <small id="task-count" role="status">
-              {countText}
-            </small>
-          </div>
-          <input
-            ref={ctrl.refs.idsRef}
-            id="ids"
-            name="ids"
+        <div className="dialog-body">
+          <h2 id="new-heading">New goal</h2>
+          <label htmlFor="outcome">What do you want to finish?</label>
+          <textarea
+            id="outcome"
+            name="outcome"
+            rows={2}
+            maxLength={500}
             required
-            maxLength={640}
-            aria-describedby="id-help"
-            autoComplete="off"
-            defaultValue=""
+            autoFocus
             disabled={disabled}
-            onInput={syncPicker}
           />
-          <small id="id-help">
-            Select up to 32 tasks in order, or type their IDs separated by commas. Edit the IDs to
-            reorder them.
-          </small>
-        </fieldset>
-        <label htmlFor="deadline">
-          Deadline in your browser time zone (<span id="deadline-zone">{ctrl.deadlineZone}</span>)
-        </label>
-        <input id="deadline" name="deadline" type="datetime-local" required disabled={disabled} />
-        <label htmlFor="checks">Maximum checks</label>
-        <input
-          id="checks"
-          name="checks"
-          type="number"
-          min={1}
-          max={1000}
-          defaultValue={100}
-          required
-          disabled={disabled}
-        />
-        <small>When scheduling is enabled, the default check interval is one hour.</small>
-        <p role="alert">{ctrl.createAlert}</p>
-        <div className="row">
+          <fieldset id="picker">
+            <legend>Tasks in plan order</legend>
+            <div className="between">
+              <button
+                type="button"
+                id="browse-tasks"
+                aria-controls="task-list"
+                disabled={disabled}
+                onClick={() => void browseTasks()}
+              >
+                {ctrl.picker.open
+                  ? ctrl.picker.beforeId !== null
+                    ? 'Newest tasks'
+                    : 'Refresh tasks'
+                  : 'Browse open tasks'}
+              </button>
+              <button
+                type="button"
+                id="older-tasks"
+                aria-controls="task-list"
+                hidden={!ctrl.picker.open || ctrl.picker.nextBeforeId === null}
+                disabled={disabled}
+                onClick={() => void browseTasks(ctrl.picker.nextBeforeId)}
+              >
+                Older tasks
+              </button>
+            </div>
+            <div
+              ref={ctrl.refs.taskListRef}
+              id="task-list"
+              role="group"
+              aria-label="Your open tasks"
+              hidden={!ctrl.picker.open}
+            >
+              {ctrl.picker.open &&
+                (ctrl.picker.tasks.length ? (
+                  ctrl.picker.tasks.map((task) => (
+                    <label key={task.task_id}>
+                      <input
+                        type="checkbox"
+                        value={task.task_id}
+                        checked={selectedIds?.includes(task.task_id) ?? false}
+                        disabled={disabled}
+                        onChange={(event) => chooseTask(event.currentTarget.checked, task.task_id)}
+                      />
+                      <span>
+                        <bdi>{task.title}</bdi>
+                        <small>
+                          #{task.task_id} · {task.status.replaceAll('_', ' ')}
+                        </small>
+                      </span>
+                    </label>
+                  ))
+                ) : (
+                  <p>
+                    {ctrl.picker.beforeId !== null
+                      ? 'No more open tasks.'
+                      : 'No open tasks. You can enter existing task IDs below.'}
+                  </p>
+                ))}
+            </div>
+            <div className="between">
+              <label htmlFor="ids">Task IDs</label>
+              <small id="task-count" role="status">
+                {countText}
+              </small>
+            </div>
+            <input
+              ref={ctrl.refs.idsRef}
+              id="ids"
+              name="ids"
+              required
+              maxLength={640}
+              aria-describedby="id-help"
+              autoComplete="off"
+              defaultValue=""
+              disabled={disabled}
+              onInput={syncPicker}
+            />
+            <small id="id-help">
+              Select up to 32 tasks in order, or type their IDs separated by commas. Edit the IDs to
+              reorder them.
+            </small>
+          </fieldset>
+          <label htmlFor="deadline">
+            Deadline in your browser time zone (<span id="deadline-zone">{ctrl.deadlineZone}</span>)
+          </label>
+          <input id="deadline" name="deadline" type="datetime-local" required disabled={disabled} />
+          <label htmlFor="checks">Maximum checks</label>
+          <input
+            id="checks"
+            name="checks"
+            type="number"
+            min={1}
+            max={1000}
+            defaultValue={100}
+            required
+            disabled={disabled}
+          />
+          <small>When scheduling is enabled, the default check interval is one hour.</small>
+          <p role="alert">{ctrl.createAlert}</p>
+        </div>
+        <div className="row dialog-footer">
           <button
             type="button"
             data-dismiss=""

@@ -14,6 +14,7 @@ import type {
   ApprovalsResponse,
   Booking,
   BookingsResponse,
+  ChatTurn,
   Credentials,
   GoalSummary,
   LegacyPage,
@@ -56,6 +57,7 @@ export function useConsoleState() {
   const [inboxCleared, setInboxCleared] = useState(false);
   const [updatedLabel, setUpdatedLabel] = useState('');
   const [reply, setReply] = useState('');
+  const [chatHistory, setChatHistory] = useState<ChatTurn[]>([]);
   const [noticeText, setNoticeText] = useState('');
   const [noticeError, setNoticeError] = useState(false);
   const [createAlert, setCreateAlert] = useState('');
@@ -89,6 +91,7 @@ export function useConsoleState() {
   const bookingsRef = useRef<Booking[]>([]);
   const decisionRef = useRef<(() => Promise<string | void>) | null>(null);
   const focusAfterActionRef = useRef<(() => void) | null>(null);
+  const chatSeqRef = useRef(0);
   const keysRef = useRef<Map<string, string>>(new Map());
   const reviewsRef = useRef<Map<string, Review>>(new Map());
   const plansRef = useRef<Map<string, StudyPlan>>(new Map());
@@ -178,6 +181,7 @@ export function useConsoleState() {
         setInboxCleared(false);
         setUpdatedLabel('');
         setReply('');
+        setChatHistory([]);
         setCreateAlert('');
         setConfirmState({ title: '', description: '', label: '', alert: '' });
         setReviews(new Map());
@@ -475,6 +479,14 @@ export function useConsoleState() {
     updatedLabel,
     reply,
     setReply: (value: string) => flushSync(() => setReply(value)),
+    chatHistory,
+    appendChatTurn: (prompt: string, replyText: string) => {
+      const id = ++chatSeqRef.current;
+      flushSync(() => {
+        setChatHistory((prev) => [...prev, { id, prompt, reply: replyText }]);
+        setReply(replyText);
+      });
+    },
     noticeText,
     noticeError,
     createAlert,

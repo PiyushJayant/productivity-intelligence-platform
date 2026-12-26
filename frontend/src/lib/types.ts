@@ -153,6 +153,12 @@ export interface GoalReceipt {
   error?: unknown;
 }
 
+export interface ChatTurn {
+  id: number;
+  prompt: string;
+  reply: string;
+}
+
 export interface NoticeState {
   message: string;
   error: boolean;
